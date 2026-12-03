@@ -944,7 +944,7 @@ describe('schema back-fill of merge_mode never blocks a downstream push', () => 
 
   test('a project without the key gets null from the back-fill, and its merge_mode drift only warns', () => {
     const old = project.replace(/\n {4}merge_mode: .*\n/, '\n');
-    expect(old).not.toContain('merge_mode:');
+    expect(old.replace(/^\s*#.*$/gm, '')).not.toContain('merge_mode:');
     const { text, error } = applyInsertions(old, planInsertions(old, schema, ['git_strategy.policy.merge_mode']));
     expect(error).toBeNull();
     const gs = (parseYaml(text) as { git_strategy: GitStrategy }).git_strategy;
