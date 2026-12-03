@@ -19,6 +19,10 @@ One row per skill this project authored: the `<aspect>-context` skills `project-
 | Skill | Trigger | Purpose |
 |---|---|---|
 
+## Business context maps
+
+The data, E2E and API maps of the target live in `business-data-context`, `business-e2e-context` and `business-api-context`; read them with `bun run context:map <slug>`. The master test plan is the `## Master Test Plan` section of the `QA Master Test Plan` Epic in Jira (`qa.qa_epics.master_test_plan_epic` in `.agents/project.yaml`), cached by `bun run jira:sync-issues`.
+
 ## Project Assessment (Phase 1)
 
 Assessment Date: 2026-12-03
