@@ -58,38 +58,33 @@ import type { ApiLoginContext, ExtractedToken } from './lib/api-login-core';
 
 /**
  * Environments accepted as the positional argument. MUST match the
- * `Environment` union in config/variables.ts (add 'qa' / 'production' in both
- * places when the project grows them).
+ * `Environment` union in config/variables.ts.
  */
 export const environments = ['local', 'staging'] as const;
 
 /**
- * Build the request body for the auth endpoint.
- * Override for different auth formats (e.g. `{ username, password }`, OAuth2).
+ * Bunkai TMS headless sign-in: POST /auth/signin returns a Supabase session AND a
+ * personal access token (PAT). The PAT is the Bearer for every protected route.
+ * Each call mints a NEW PAT row in the shared database, so it is requested with a
+ * recognizable name and a 1-day expiry.
  */
 export function buildAuthPayload(
   email: string,
   password: string,
-  _context: ApiLoginContext,
+  context: ApiLoginContext,
 ): Record<string, unknown> {
-  return { email, password };
+  return { email, password, pat_name: `qa-auto-api-login-${context.env}`, pat_expires_in_days: 1 };
 }
 
-/**
- * Extract the token fields from the auth response.
- * Override if your API returns tokens in a different shape.
- *
- * Expected response format (default):
- *   { access_token: string, token_type: string, expires_in: number, refresh_token?: string }
- */
 export function extractTokenFromResponse(
   body: Record<string, unknown>,
   _context: ApiLoginContext,
 ): ExtractedToken {
+  const pat = (body.pat ?? {}) as Record<string, unknown>;
   return {
-    accessToken: String(body.access_token ?? ''),
-    tokenType: String(body.token_type ?? 'Bearer'),
-    expiresIn: Number(body.expires_in ?? 86400),
-    refreshToken: body.refresh_token ? String(body.refresh_token) : null,
+    accessToken: String(pat.token ?? ''),
+    tokenType: 'Bearer',
+    expiresIn: 86400,
+    refreshToken: null,
   };
 }

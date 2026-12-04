@@ -76,3 +76,13 @@ Scope: the target app `/Users/edgarbrando/Desktop/bunkai/upex-bunkai-tms` (read-
 - [ ] Confirm the dbhub target environment (owner of `dbhub.toml`)
 - [ ] Locate the `tests` workflow definition and its run history
 - [ ] Obtain staging login credentials through the secret manager, by variable name only
+
+## Test framework adaptation (Bunkai TMS)
+
+- Auth strategy: API tests sign in once per run with `POST /auth/signin` (`api-setup`) and use `pat.token` as Bearer (`bk_pat_...`, requested with a 1-day expiry, no refresh needed). UI tests log in through the email-first `/login` form (`ui-setup`) and reuse the Supabase cookie session in `.auth/user.json`. `scripts/api-login.project.ts` mints the same PAT for the agentic curl flow. The signin route is rate limited (a 429 carries `retry_after_seconds`): keep signins per run to a handful and never loop on it.
+- Cookie-only routes: deleting a workspace and revoking a token refuse a PAT. `WorkspaceApi.deleteWorkspaceSuccessfully` opens one cookie session per worker and reuses its cookie header.
+- Mutating routes (workspace and project create) require an `Idempotency-Key` header (8-128 chars `[\w-]`).
+- Data isolation (one Supabase database backs local, staging and production, rule MVP-ONE-DATABASE): every test that writes creates its own workspace through `DataFactory.createWorkspace` (name prefix `qa-auto-`), deletes it in `finally`, and the global teardown sweeps `qa-auto-` workspaces the test user owns that are older than 24h. Workspace delete is a soft delete with a 30-day purge. Never run automated writes against the production URL.
+- First entity: Project (through Workspace), plus Auth and `/me`. ATC ids `BK-1001` to `BK-1021` are provisional placeholders until `/test-documentation` creates the matching Tests in Jira.
+- OpenAPI source: file `upex-bunkai-tms:public/openapi.json`, copied by `bun run api:sync --file <path> -t` into the git-ignored `api/openapi.json`; the `openapi` MCP reads it through `OPENAPI_SPEC_PATH` and `API_BASE_URL` (restart the agent session after changing them).
+- Open gaps: `slack-aurora` MCP fails to connect (out of scope); the target's `tests` workflow lives only on the unmerged branch `chore/test-guard-ci`; the test user's role in its workspace is unconfirmed; PATs minted by signin accumulate in the shared database until they expire.

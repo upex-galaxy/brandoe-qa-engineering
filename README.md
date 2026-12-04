@@ -387,16 +387,16 @@ bun run test:smoke         # smoke / @critical tests
 │   │   ├── TestFixture.ts        # Layer 4: Unified test fixture
 │   │   ├── api/                  # API components
 │   │   │   ├── ApiBase.ts        # Layer 2: HTTP client base
-│   │   │   └── ExampleApi.ts     # Layer 3: Domain component
+│   │   │   └── AuthApi.ts, WorkspaceApi.ts, ProjectApi.ts  # Layer 3
 │   │   ├── ui/                   # UI components
 │   │   │   ├── UiBase.ts         # Layer 2: Page base
-│   │   │   └── ExamplePage.ts    # Layer 3: Domain component
+│   │   │   └── LoginPage.ts, ProjectsPage.ts    # Layer 3
 │   │   └── steps/                # Reusable ATC chains (preconditions)
 │   │
 │   ├── e2e/                      # E2E test specs
-│   │   └── module-example/       # Example module
+│   │   └── auth/                 # Auth module
 │   ├── integration/              # API integration tests
-│   │   └── module-example/       # Example module
+│   │   └── auth/                 # Auth module
 │   ├── setup/                    # Test setup files
 │   │   ├── global.setup.ts       # Global setup
 │   │   └── ui-auth.setup.ts      # UI authentication
@@ -488,7 +488,7 @@ The ATC lives in a component and carries the Jira key; the spec only orchestrate
 
 ```typescript
 // tests/components/ui/LoginPage.ts (the ATC: one complete mini-flow)
-@atc('UPEX-101')
+@atc('BK-1011')
 async loginSuccessfully(credentials: LoginCredentials): Promise<void> {
   await this.fillAndSubmitLoginForm(credentials);
   await expect(this.page).not.toHaveURL(/.*\/login.*/);
@@ -498,8 +498,8 @@ async loginSuccessfully(credentials: LoginCredentials): Promise<void> {
 import { test } from '@TestFixture';
 import { config } from '@variables';
 
-test.describe('UPEX-100: Login', () => {
-  test('UPEX-101: should log in with valid credentials', async ({ ui }) => {
+test.describe('BK-1021: Signed-in session', () => {
+  test('BK-1011: should log in with valid credentials', async ({ ui }) => {
     await ui.login.goto();
     await ui.login.loginSuccessfully({
       email: config.testUser.email,
@@ -733,7 +733,7 @@ prints the ATC coverage summary; it never syncs.
 
 ```typescript
 // The @atc decorator goes on the ATC method, never in the test title
-@atc('UPEX-101')
+@atc('BK-1011')
 async loginSuccessfully(credentials: LoginCredentials): Promise<void> {
   // ...
 }
@@ -764,7 +764,7 @@ touch tests/components/ui/YourPage.ts
 touch tests/components/api/YourApi.ts
 ```
 
-Follow patterns in `ExamplePage.ts` and `ExampleApi.ts`.
+Follow patterns in `LoginPage.ts` and `WorkspaceApi.ts`.
 
 ### 3. Add Tests
 
