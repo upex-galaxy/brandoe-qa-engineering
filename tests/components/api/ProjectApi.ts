@@ -16,7 +16,7 @@ export class ProjectApi extends ApiBase {
     super(options);
   }
 
-  @atc('BK-1005')
+  @atc('BK-905')
   async createProjectSuccessfully(
     workspaceId: string,
     payload: CreateProjectRequest,
@@ -34,7 +34,7 @@ export class ProjectApi extends ApiBase {
     return [response, body, sentPayload];
   }
 
-  @atc('BK-1006')
+  @atc('BK-906')
   async createProjectWithInvalidName(
     workspaceId: string,
     payload: CreateProjectRequest,

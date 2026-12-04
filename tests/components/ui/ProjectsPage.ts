@@ -15,7 +15,7 @@ export class ProjectsPage extends UiBase {
   }
 
   // ATCs do not navigate: call goto() first.
-  @atc('BK-1021')
+  @atc('BK-921')
   async seeProjectsHeading(): Promise<void> {
     await expect(this.page).toHaveURL(/\/projects/);
     await expect(this.page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();

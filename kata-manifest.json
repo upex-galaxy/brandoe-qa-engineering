@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-04T17:03:55.623Z",
+  "generatedAt": "2026-12-04T18:57:59.254Z",
   "components": {
     "api": [
       {
@@ -9,12 +9,12 @@
         "relativePath": "tests/components/api/AuthApi.ts",
         "atcs": [
           {
-            "id": "BK-1001",
+            "id": "BK-901",
             "method": "authenticateSuccessfully",
             "line": 27
           },
           {
-            "id": "BK-1002",
+            "id": "BK-902",
             "method": "loginWithInvalidCredentials",
             "line": 52
           }
@@ -26,12 +26,12 @@
         "relativePath": "tests/components/api/ProjectApi.ts",
         "atcs": [
           {
-            "id": "BK-1005",
+            "id": "BK-905",
             "method": "createProjectSuccessfully",
             "line": 19
           },
           {
-            "id": "BK-1006",
+            "id": "BK-906",
             "method": "createProjectWithInvalidName",
             "line": 37
           }
@@ -43,12 +43,12 @@
         "relativePath": "tests/components/api/WorkspaceApi.ts",
         "atcs": [
           {
-            "id": "BK-1003",
+            "id": "BK-903",
             "method": "createWorkspaceSuccessfully",
             "line": 34
           },
           {
-            "id": "BK-1004",
+            "id": "BK-904",
             "method": "deleteWorkspaceSuccessfully",
             "line": 63
           }
@@ -62,12 +62,12 @@
         "relativePath": "tests/components/ui/LoginPage.ts",
         "atcs": [
           {
-            "id": "BK-1011",
+            "id": "BK-911",
             "method": "loginSuccessfully",
             "line": 31
           },
           {
-            "id": "BK-1012",
+            "id": "BK-912",
             "method": "loginWithInvalidCredentials",
             "line": 39
           }
@@ -79,7 +79,7 @@
         "relativePath": "tests/components/ui/ProjectsPage.ts",
         "atcs": [
           {
-            "id": "BK-1021",
+            "id": "BK-921",
             "method": "seeProjectsHeading",
             "line": 18
           }

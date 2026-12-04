@@ -28,7 +28,7 @@ export class LoginPage extends UiBase {
   }
 
   // ATCs do not navigate: call goto() first.
-  @atc('BK-1011')
+  @atc('BK-911')
   async loginSuccessfully(credentials: LoginCredentials): Promise<void> {
     await this.fillAndSubmitLoginForm(credentials);
 
@@ -36,7 +36,7 @@ export class LoginPage extends UiBase {
     await expect(this.page).not.toHaveURL(/\/login/);
   }
 
-  @atc('BK-1012')
+  @atc('BK-912')
   async loginWithInvalidCredentials(credentials: LoginCredentials): Promise<void> {
     await this.fillAndSubmitLoginForm(credentials);
 

@@ -24,7 +24,7 @@ export class AuthApi extends ApiBase {
     await this.request.storageState({ path });
   }
 
-  @atc('BK-1001')
+  @atc('BK-901')
   async authenticateSuccessfully(
     credentials: LoginPayload,
   ): Promise<[APIResponse, SigninResponse, LoginPayload]> {
@@ -49,7 +49,7 @@ export class AuthApi extends ApiBase {
     return [response, body, sentPayload];
   }
 
-  @atc('BK-1002')
+  @atc('BK-902')
   async loginWithInvalidCredentials(
     credentials: LoginPayload,
   ): Promise<[APIResponse, ErrorEnvelope, LoginPayload]> {

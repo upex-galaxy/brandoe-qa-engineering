@@ -31,7 +31,7 @@ export class WorkspaceApi extends ApiBase {
     return [response, body];
   }
 
-  @atc('BK-1003')
+  @atc('BK-903')
   async createWorkspaceSuccessfully(
     payload: CreateWorkspaceRequest,
   ): Promise<[APIResponse, CreateWorkspaceResponse, CreateWorkspaceRequest]> {
@@ -60,7 +60,7 @@ export class WorkspaceApi extends ApiBase {
     return header;
   }
 
-  @atc('BK-1004')
+  @atc('BK-904')
   async deleteWorkspaceSuccessfully(
     workspaceId: string,
   ): Promise<[APIResponse, DeleteWorkspaceResponse]> {

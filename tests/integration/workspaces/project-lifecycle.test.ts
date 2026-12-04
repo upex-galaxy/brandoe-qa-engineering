@@ -5,8 +5,8 @@ import { env, expect, test } from '@TestFixture';
 // Never run against production: one database backs every environment.
 test.use({ trace: 'off' });
 
-test.describe('BK-1005: Project creation in an isolated workspace', { tag: ['@critical'] }, () => {
-  test('BK-1005: should create a project inside a throwaway workspace', async ({ api }) => {
+test.describe('BK-905: Project creation in an isolated workspace', { tag: ['@critical'] }, () => {
+  test('BK-905: should create a project inside a throwaway workspace', async ({ api }) => {
     const workspaceData = DataFactory.createWorkspace(env.current);
     const [, created] = await api.workspaces.createWorkspaceSuccessfully(workspaceData);
     const workspaceId = created.workspace.id;
@@ -23,7 +23,7 @@ test.describe('BK-1005: Project creation in an isolated workspace', { tag: ['@cr
     }
   });
 
-  test('BK-1006: should reject a project name that is too short', async ({ api }) => {
+  test('BK-906: should reject a project name that is too short', async ({ api }) => {
     const [, created] = await api.workspaces.createWorkspaceSuccessfully(DataFactory.createWorkspace(env.current));
     const workspaceId = created.workspace.id;
 
