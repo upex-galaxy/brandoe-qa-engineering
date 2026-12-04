@@ -1,6 +1,5 @@
 import { expect, test } from '@TestFixture';
 
-// The saved storage state (ui-setup) already holds a session; these checks use it.
 test.describe('BK-1021: Signed-in session', { tag: ['@critical'] }, () => {
   test('BK-1021: should show the projects page for a saved session', async ({ ui }) => {
     await ui.projects.goto();

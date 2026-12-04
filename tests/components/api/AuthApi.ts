@@ -19,6 +19,11 @@ export class AuthApi extends ApiBase {
     return [response, body];
   }
 
+  @step
+  async saveCookieSession(path: string): Promise<void> {
+    await this.request.storageState({ path });
+  }
+
   @atc('BK-1001')
   async authenticateSuccessfully(
     credentials: LoginPayload,

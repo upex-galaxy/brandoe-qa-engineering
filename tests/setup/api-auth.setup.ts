@@ -33,5 +33,6 @@ setup('API Setup: authenticate via API', async ({ api }) => {
   };
 
   writeFileSync(apiStateFile, JSON.stringify(apiState, null, 2));
+  await api.auth.saveCookieSession(config.auth.storageStatePath);
   console.log(`[API Setup] PAT saved to ${apiStateFile} (expires ${body.pat.expires_at})`);
 });

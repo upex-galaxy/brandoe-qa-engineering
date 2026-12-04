@@ -1,5 +1,5 @@
 import type { APIResponse } from '@playwright/test';
-import type { LoginPayload, MeResponse } from '@schemas/auth.types';
+import type { MeResponse } from '@schemas/auth.types';
 import type {
   CreateWorkspaceRequest,
   CreateWorkspaceResponse,
@@ -9,6 +9,7 @@ import type {
 import type { TestContextOptions } from '@TestContext';
 
 import { randomUUID } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { ApiBase } from '@api/ApiBase';
 import { expect } from '@playwright/test';
@@ -47,37 +48,26 @@ export class WorkspaceApi extends ApiBase {
     return [response, body, sentPayload];
   }
 
-  // Deleting a workspace is cookie-only (a PAT is refused). The signin route is rate limited, so the
-  // first cleanup of a worker opens one cookie session and later cleanups reuse its cookie header.
-  private static sessionCookie: string | null = null;
-
-  private async openCookieSession(credentials: LoginPayload): Promise<string> {
-    if (WorkspaceApi.sessionCookie) {
-      return WorkspaceApi.sessionCookie;
+  // Deleting a workspace is cookie-only (a PAT is refused): reuse the cookie session the api-setup saved, never a new signin.
+  private readSessionCookie(): string {
+    const file = this.config.auth.storageStatePath;
+    if (!existsSync(file)) {
+      throw new Error(`No cookie session at ${file}: run the api-setup project first`);
     }
-    const signin = await this.request.post(this.apiEndpoint(this.config.auth.loginEndpoint), {
-      headers: this.buildHeaders(),
-      data: { pat_name: `qa-auto-cleanup-${this.env}`, pat_expires_in_days: 1, ...credentials },
-    });
-    expect(signin.status()).toBe(200);
-    const cookie = signin.headersArray()
-      .filter(h => h.name.toLowerCase() === 'set-cookie')
-      .map(h => h.value.split(';')[0])
-      .join('; ');
-    expect(cookie).not.toBe('');
-    WorkspaceApi.sessionCookie = cookie;
-    return cookie;
+    const { cookies } = JSON.parse(readFileSync(file, 'utf-8')) as { cookies: Array<{ name: string, value: string }> };
+    const header = cookies.map(c => `${c.name}=${c.value}`).join('; ');
+    expect(header).not.toBe('');
+    return header;
   }
 
   @atc('BK-1004')
   async deleteWorkspaceSuccessfully(
     workspaceId: string,
-    credentials: LoginPayload,
   ): Promise<[APIResponse, DeleteWorkspaceResponse]> {
     const savedToken = this.authToken;
     this.clearAuthToken();
     try {
-      const cookie = await this.openCookieSession(credentials);
+      const cookie = this.readSessionCookie();
       const [response, body] = await this.apiDELETE<DeleteWorkspaceResponse>(`/workspaces/${workspaceId}`, {
         headers: { Cookie: cookie },
       });
@@ -95,7 +85,7 @@ export class WorkspaceApi extends ApiBase {
   // Safety net for runs that crashed before their own cleanup: only workspaces the caller owns,
   // named with the automation prefix and older than 24h.
   @step
-  async deleteOrphanWorkspaces(prefix: string, credentials: LoginPayload): Promise<number> {
+  async deleteOrphanWorkspaces(prefix: string): Promise<number> {
     const [, me] = await this.apiGET<MeResponse>(this.config.auth.meEndpoint);
     const [, list] = await this.listWorkspaces();
     const cutoff = Date.now() - ORPHAN_AGE_MS;
@@ -105,7 +95,7 @@ export class WorkspaceApi extends ApiBase {
       && Date.parse(w.created_at) < cutoff,
     );
     for (const workspace of orphans) {
-      await this.deleteWorkspaceSuccessfully(workspace.id, credentials);
+      await this.deleteWorkspaceSuccessfully(workspace.id);
     }
     return orphans.length;
   }

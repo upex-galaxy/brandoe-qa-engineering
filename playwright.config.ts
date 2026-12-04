@@ -117,7 +117,7 @@ export default defineConfig({
       name: 'ui-setup',
       testMatch: /ui-auth\.setup\.ts/,
       testDir: './tests/setup',
-      dependencies: ['global-setup'],
+      dependencies: ['api-setup'],
       use: { trace: 'off' },
     },
     {

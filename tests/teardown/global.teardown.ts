@@ -105,9 +105,8 @@ teardown('Global Teardown: sweep orphan workspaces', async ({ api }) => {
   try {
     const apiState = JSON.parse(readFileSync(apiStatePath, 'utf-8')) as ApiState;
     api.setAuthToken(apiState.token);
-    const credentials = { email: config.testUser.email, password: config.testUser.password };
 
-    const swept = await api.workspaces.deleteOrphanWorkspaces(DataFactory.WORKSPACE_PREFIX, credentials);
+    const swept = await api.workspaces.deleteOrphanWorkspaces(DataFactory.WORKSPACE_PREFIX);
     console.log(`[CLEANUP] Orphan automation workspaces deleted: ${swept}`);
 
     // The PAT expires on its own (1 day): revoking a token is cookie-only, so a bearer cannot do it.

@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-03T19:31:11.758Z",
+  "generatedAt": "2026-12-04T17:03:55.623Z",
   "components": {
     "api": [
       {
@@ -11,12 +11,12 @@
           {
             "id": "BK-1001",
             "method": "authenticateSuccessfully",
-            "line": 22
+            "line": 27
           },
           {
             "id": "BK-1002",
             "method": "loginWithInvalidCredentials",
-            "line": 47
+            "line": 52
           }
         ]
       },
@@ -45,12 +45,12 @@
           {
             "id": "BK-1003",
             "method": "createWorkspaceSuccessfully",
-            "line": 33
+            "line": 34
           },
           {
             "id": "BK-1004",
             "method": "deleteWorkspaceSuccessfully",
-            "line": 72
+            "line": 63
           }
         ]
       }
