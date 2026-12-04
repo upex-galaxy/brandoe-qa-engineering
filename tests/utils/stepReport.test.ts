@@ -125,8 +125,8 @@ import { LoginPage } from '${components}/ui/LoginPage.ts';
 
 test.use({ trace: 'off' });
 
-const html = \`<input data-testid="login-email-input"><input data-testid="login-password-input" type="password">
-<button data-testid="login-submit-button" onclick="document.querySelector('[data-testid=login-error]').hidden = false">Go</button>
+const html = \`<input data-testid="login-email"><button data-testid="login-continue">Next</button><input data-testid="login-password" type="password">
+<button data-testid="login-signin" onclick="document.querySelector('[data-testid=login-error]').hidden = false">Go</button>
 <p data-testid="login-error" hidden>Wrong credentials</p><input id="off" type="password" disabled>
 <script>document.querySelector('[type=password]').addEventListener('input', e => { document.body.dataset.typed = e.target.value.length })</script>\`;
 
@@ -258,7 +258,7 @@ describe('what the decorators and knownDefect() write into the Allure results', 
       expect(everything).not.toContain(secret);
     }
     const titles = names(byName('secret fill').steps);
-    expect(titles).toContain('ATC [PROJ-112]: loginWithInvalidCredentials({ email: "i@j.test", password: "***" })');
+    expect(titles).toContain('ATC [BK-1012]: loginWithInvalidCredentials({ email: "i@j.test", password: "***" })');
     expect(titles).toContain('Fill "i@j.test"');
     expect(titles).toContain('Evaluate');
   });
