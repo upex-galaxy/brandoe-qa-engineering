@@ -1,6 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import type { ApiState } from '@data/types';
 
-import { test as teardown } from '@playwright/test';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+
+import { DataFactory } from '@data/DataFactory';
+import { test as teardown } from '@TestFixture';
 import { ATC_PARTIAL_PATH } from '@utils/decorators';
 import { config } from '@variables';
 
@@ -88,4 +91,29 @@ teardown('Global Teardown: report ATC coverage', () => {
   console.log(`\n${'='.repeat(60)}`);
   console.log('[OK] Global teardown complete');
   console.log(`${'='.repeat(60)}\n`);
+});
+
+// One database backs every environment, so a run cleans up after itself: it deletes automation workspaces (prefix + owned + older than 24h) left by
+// crashed runs. A failure here warns and never fails the suite.
+teardown('Global Teardown: sweep orphan workspaces', async ({ api }) => {
+  const apiStatePath = config.auth.apiStatePath;
+  if (!existsSync(apiStatePath)) {
+    console.log('[INFO] No API state found: nothing to revoke or sweep');
+    return;
+  }
+
+  try {
+    const apiState = JSON.parse(readFileSync(apiStatePath, 'utf-8')) as ApiState;
+    api.setAuthToken(apiState.token);
+    const credentials = { email: config.testUser.email, password: config.testUser.password };
+
+    const swept = await api.workspaces.deleteOrphanWorkspaces(DataFactory.WORKSPACE_PREFIX, credentials);
+    console.log(`[CLEANUP] Orphan automation workspaces deleted: ${swept}`);
+
+    // The PAT expires on its own (1 day): revoking a token is cookie-only, so a bearer cannot do it.
+    rmSync(apiStatePath, { force: true });
+  }
+  catch (error) {
+    console.warn('[WARN] Teardown cleanup failed:', error instanceof Error ? error.message : error);
+  }
 });

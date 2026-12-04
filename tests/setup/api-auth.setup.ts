@@ -8,35 +8,30 @@ import { config } from '@variables';
 const apiStateFile = config.auth.apiStatePath;
 
 setup('API Setup: authenticate via API', async ({ api }) => {
-  console.log('[API Setup] Starting API authentication...');
   console.log(`[API Setup] Target: ${config.apiUrl}${config.auth.loginEndpoint}`);
 
   const credentials = {
     email: config.testUser.email,
     password: config.testUser.password,
   };
-  const [response, tokenData] = await api.auth.authenticateSuccessfully(credentials);
+  const [response, body] = await api.auth.authenticateSuccessfully(credentials);
 
   await attachRequestResponseToAllure({
     url: response.url(),
     method: 'POST',
-    responseBody: tokenData,
+    responseBody: { user: body.user, pat: { id: body.pat.id, name: body.pat.name, scopes: body.pat.scopes, expires_at: body.pat.expires_at } },
     requestBody: { email: credentials.email, password: '***' },
   });
 
-  console.log('[API Setup] Authentication successful');
-  console.log(`[API Setup] Token type: ${tokenData.token_type}`);
-  console.log(`[API Setup] Expires in: ${tokenData.expires_in} seconds`);
-
   const apiState: ApiState = {
-    token: tokenData.access_token,
-    tokenType: tokenData.token_type,
-    expiresIn: tokenData.expires_in,
-    refreshToken: tokenData.refresh_token ?? null,
+    token: body.pat.token,
+    tokenType: 'Bearer',
+    expiresIn: config.auth.tokenLifetimeSeconds,
+    refreshToken: null,
     source: 'api-login',
     createdAt: new Date().toISOString(),
   };
 
   writeFileSync(apiStateFile, JSON.stringify(apiState, null, 2));
-  console.log(`[API Setup] Token saved to ${apiStateFile}`);
+  console.log(`[API Setup] PAT saved to ${apiStateFile} (expires ${body.pat.expires_at})`);
 });

@@ -14,10 +14,12 @@ export class LoginPage extends UiBase {
     super(options);
   }
 
+  // The form is email-first: email, continue, then the password step.
   private async fillAndSubmitLoginForm(credentials: LoginCredentials): Promise<void> {
-    await this.page.locator('[data-testid="login-email-input"]').fill(credentials.email);
-    await this.fillSecret(this.page.locator('[data-testid="login-password-input"]'), credentials.password);
-    await this.page.locator('[data-testid="login-submit-button"]').click();
+    await this.page.getByTestId('login-email').fill(credentials.email);
+    await this.page.getByTestId('login-continue').click();
+    await this.fillSecret(this.page.getByTestId('login-password'), credentials.password);
+    await this.page.getByTestId('login-signin').click();
   }
 
   @step
@@ -26,20 +28,19 @@ export class LoginPage extends UiBase {
   }
 
   // ATCs do not navigate: call goto() first.
-  @atc('PROJ-111')
+  @atc('BK-1011')
   async loginSuccessfully(credentials: LoginCredentials): Promise<void> {
     await this.fillAndSubmitLoginForm(credentials);
 
-    await this.page.waitForURL(url => !url.pathname.includes('/login'), { timeout: 15000 });
-    await expect(this.page).not.toHaveURL(/.*\/login.*/);
+    await this.page.waitForURL(/\/(projects|onboarding)/, { timeout: 15000 });
+    await expect(this.page).not.toHaveURL(/\/login/);
   }
 
-  @atc('PROJ-112')
+  @atc('BK-1012')
   async loginWithInvalidCredentials(credentials: LoginCredentials): Promise<void> {
     await this.fillAndSubmitLoginForm(credentials);
 
-    const errorIndicator = this.page.locator('[data-testid="login-error"]');
-    await expect(errorIndicator).toBeVisible({ timeout: 5000 });
-    await expect(this.page).toHaveURL(/.*\/login.*/);
+    await expect(this.page.getByTestId('login-error')).toBeVisible({ timeout: 10000 });
+    await expect(this.page).toHaveURL(/\/login/);
   }
 }

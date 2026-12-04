@@ -3,38 +3,29 @@ import { config, expect, test } from '@TestFixture';
 // This spec sends credentials, and a trace would carry them into the published report.
 test.use({ trace: 'off' });
 
-test.describe('UPEX-100: User Session API', { tag: ['@critical'] }, () => {
-  test('UPEX-100: should get current user with valid token', async ({ api }) => {
-    const [response, userData] = await api.auth.getCurrentUser();
+test.describe('BK-1001: Auth API', { tag: ['@critical'] }, () => {
+  test('BK-1001: should return the current user with the saved PAT', async ({ api }) => {
+    const [response, me] = await api.auth.getCurrentUser();
 
     expect(response.status()).toBe(200);
-    expect(userData.user).toBeDefined();
-    expect(userData.user.id).toBeDefined();
-    expect(userData.user.email).toBeDefined();
-    expect(userData.user.name).toBeDefined();
-    expect(typeof userData.user.name).toBe('string');
+    expect(me.user.id).toBeDefined();
+    expect(me.auth.source).toBe('bearer');
   });
 
-  test('UPEX-100: should fail without token', async ({ api }) => {
+  test('BK-1001: should refuse a request without a token', async ({ api }) => {
     api.clearAuthToken();
 
     const [response] = await api.auth.getCurrentUser();
 
     expect(response.status()).toBe(401);
-    expect(response.ok()).toBe(false);
   });
 
-  test('UPEX-100: should be able to re-authenticate', async ({ api }) => {
-    api.clearAuthToken();
-
-    const credentials = {
+  test('BK-1002: should reject a wrong password', async ({ api }) => {
+    const [response] = await api.auth.loginWithInvalidCredentials({
       email: config.testUser.email,
-      password: config.testUser.password,
-    };
+      password: 'definitely-not-the-password',
+    });
 
-    const [response, tokenData] = await api.auth.authenticateSuccessfully(credentials);
-
-    expect(response.status()).toBe(200);
-    expect(tokenData.access_token).toBeDefined();
+    expect(response.status()).toBe(401);
   });
 });

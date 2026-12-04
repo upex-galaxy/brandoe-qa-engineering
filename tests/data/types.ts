@@ -13,18 +13,14 @@ export interface TestCredentials {
   password: string
 }
 
-export interface TestHotel {
+export interface TestWorkspace {
   name: string
-  organizationId?: number
-  invoiceCap?: number
+  slug: string
 }
 
-export interface TestBooking {
-  confirmationNumber: string
-  hotelId: number
-  stayValue: number
-  checkInDate: string
-  emailHash?: string
+export interface TestProject {
+  name: string
+  description?: string
 }
 
 export interface ApiState {

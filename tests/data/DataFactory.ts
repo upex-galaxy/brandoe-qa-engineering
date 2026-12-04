@@ -1,4 +1,4 @@
-import type { TestBooking, TestCredentials, TestHotel, TestUser } from '@data/types';
+import type { TestCredentials, TestProject, TestUser, TestWorkspace } from '@data/types';
 
 import { faker } from '@faker-js/faker';
 
@@ -43,22 +43,20 @@ export class DataFactory {
     return `${prefix}-${this.uniqueId()}`;
   }
 
-  static createHotel(overrides?: Partial<TestHotel>): TestHotel {
-    return {
-      name: `Test Hotel ${faker.location.city()}`,
-      organizationId: faker.number.int({ min: 1, max: 100 }),
-      invoiceCap: faker.number.int({ min: 1000, max: 50000 }),
-      ...overrides,
-    };
+  // Every workspace an automated run creates carries this prefix, so teardown can sweep leftovers
+  // without ever touching a real tenant (one database backs local, staging and production).
+  static readonly WORKSPACE_PREFIX = 'qa-auto-';
+
+  static createWorkspace(envName: string, overrides?: Partial<TestWorkspace>): TestWorkspace {
+    const stamp = `${Date.now().toString(36)}-${faker.string.alphanumeric({ length: 4, casing: 'lower' })}`;
+    const slug = `${this.WORKSPACE_PREFIX}${envName.toLowerCase().slice(0, 4)}-${stamp}`;
+    return { name: slug, slug, ...overrides };
   }
 
-  static createBooking(overrides?: Partial<TestBooking>): TestBooking {
+  static createProject(overrides?: Partial<TestProject>): TestProject {
     return {
-      confirmationNumber: `CONF-${faker.string.alphanumeric(8).toUpperCase()}`,
-      hotelId: faker.number.int({ min: 1, max: 1000 }),
-      stayValue: faker.number.float({ min: 100, max: 5000, fractionDigits: 2 }),
-      checkInDate: faker.date.future().toISOString().split('T')[0],
-      emailHash: faker.string.alphanumeric(32),
+      name: `QA Project ${faker.string.alphanumeric({ length: 6, casing: 'upper' })}`,
+      description: 'Created by automated tests.',
       ...overrides,
     };
   }
