@@ -161,7 +161,13 @@ describe('token storage helpers', () => {
 
 describe('runApiLogin', () => {
   async function run(argv: string[], root: string, calls: FetchCall[], overrides: Partial<ApiLoginAdapter> = {}, status = 200, payload?: Record<string, unknown>) {
-    return runApiLogin({ ...projectAdapter, ...overrides }, {
+    const genericExtract: ApiLoginAdapter['extractTokenFromResponse'] = body => ({
+      accessToken: String(body.access_token ?? ''),
+      tokenType: String(body.token_type ?? 'Bearer'),
+      expiresIn: Number(body.expires_in ?? 86400),
+      refreshToken: body.refresh_token ? String(body.refresh_token) : null,
+    });
+    return runApiLogin({ ...projectAdapter, buildAuthPayload: (email, password) => ({ email, password }), extractTokenFromResponse: genericExtract, ...overrides }, {
       argv,
       authDir: root,
       apiStatePath: join(root, 'api-state.json'),
