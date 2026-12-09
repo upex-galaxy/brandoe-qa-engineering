@@ -1,0 +1,1 @@
+{"id":"0063bdd4d84597e0aa33219c8c22a18e.38e616430f1b804eac9ad2f7150c1290","fullName":"integration/auth/user-session.test.ts › BK-901: Auth API › BK-901: should refuse a request without a token","name":"BK-901: should refuse a request without a token","status":"skipped","testResultsByEnv":{"default":"8d2562d192c0fb2368164b4d185fc947"}}
